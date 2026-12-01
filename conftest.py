@@ -13,12 +13,18 @@ from playwright.sync_api import sync_playwright
 #         browser.close()
 import pytest
 from playwright.sync_api import sync_playwright
+import os
 
 
 @pytest.fixture
 def browser():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        #browser = p.chromium.launch(headless=False)
+
+
+        headless = os.getenv("CI") == "true"
+
+        browser = p.chromium.launch(headless=headless)
         yield browser
         browser.close()
 
@@ -40,5 +46,6 @@ def pytest_runtest_makereport(item, call):
         page = item.funcargs.get("page")
 
         if page:
+            os.makedirs("screenshots", exist_ok=True)
             screenshot_path = f"screenshots/{item.name}.png"
             page.screenshot(path=screenshot_path)
